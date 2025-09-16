@@ -1,0 +1,138 @@
+html { font-size: 16px; }
+body { font-family: system-ui, Arial, sans-serif; color: #222; line-height: 1.6; }
+
+
+/* Question: Which of these properties will be inherited by default by child elements?
+Answer:
+- Inherited by default: font-family, color, line-height
+- Not inherited: font-size (html sets base for em/rem), but not directly inherited. */
+
+
+.wrap {
+  color: #333;
+  font-size: 18px;
+}
+
+/* Prediction:
+What color and font-size will paragraphs inside .wrap have before any other rules?
+Answer:
+- color: #333 (inherited from .wrap)
+- font-size: 18px (inherited from .wrap) */
+
+
+h1 {
+  color: red;
+}
+
+.headline {
+  color: green;
+}
+
+#main {
+  color: blue;
+}
+
+h1.title {
+  color: purple;
+}
+
+:root h1#main.title.headline {
+  color: orange;
+} 
+
+.wrap h1 {
+  color: brown;
+} 
+/* Will this apply? Why or why not?
+ Only if the h1 is inside an element with class="wrap".
+Otherwise, it won't apply. */
+
+/* Prediction:
+Which rule will color <h1 id="main" class="headline title">?
+Answer:
+#main { color: blue; } wins due to highest specificity (0,1,0,0)
+unless a later selector has equal/higher specificity. */
+
+/* Explanation:
+Winning Rule: #main { color: blue; }
+Specificities:
+- h1 => (0,0,0,1)
+- .headline => (0,0,1,0)
+- #main => (0,1,0,0) ← Winner
+- h1.title => (0,0,1,1)
+- :root h1#main.title.headline => (0,1,3,1)
+→ BUT if this is later in source, **it actually wins!**
+Answer: :root h1#main.title.headline wins if it's declared last!*/
+
+
+.text.note {
+  color: teal;
+}
+
+.note.text {
+  color: crimson;
+}
+
+/* Question:
+They select the same elements and have equal specificity. Which color shows and why?
+Answer:
+- crimson wins (last one in source order)
+- Both have same specificity: (0,0,2,0)*/
+
+
+.panel .text.note {
+  color: #0a4a7a;
+}
+
+/* Question:
+Did this new rule win? Explain using specificity comparison.
+.panel .text.note => (0,0,3,0)
+.text.note => (0,0,2,0)
+Answer:
+Yes, the new rule wins because it has higher specificity.*/
+
+
+
+#card a.cta {
+  color: #0055cc;
+}
+
+/* Why targeting .panel .cta would be too broad here?
+Because it would apply to any .cta inside .panel, not specifically inside #card.
+Overly broad selectors can introduce unintended side effects.*/
+
+
+.site-footer {
+  color: #666;
+  font-size: 14px;
+}
+
+
+.site-footer .text {
+  color: #4a4a4a;
+}
+
+/* How do inheritance and a more specific rule worked together?
+The .text inside .site-footer inherits font-size,
+but gets its color overridden by a more specific selector (.site-footer .text). */
+
+
+#card p.text:first-of-type {
+  background-color: #f9f9f9;
+}
+
+
+a[target="_blank"] {
+  color: #cc0000;
+  text-decoration: underline dotted;
+}
+
+p.notice {
+  color: gray !important;
+}
+
+/* Why should !important be avoided in real projects?
+It breaks the natural cascade and specificity model,
+making future overrides harder and more prone to errors.
+Increasing specificity or reordering styles works better.*/
+
